@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Path
+from fastapi import FastAPI, Path, Query
 from typing import Annotated
 
 app = FastAPI(
@@ -76,13 +76,13 @@ async def get_employee(name: str, department: str, company: str) -> dict:
 # ---------------------------------------------------------------------------
 # Path --- специальная встроенная функция-класс валидатор. Основное назначение --- не только проверять,
 # но и транслировать критерии проверки в документацию Swagger и тд
-# РАБОТАЕТ ТОЛЬКО С ПАРАМЕТРАМИ ПУТИ ( не активируется для параметров запроса)
+# РАБОТАЕТ ТОЛЬКО С ПАРАМЕТРАМИ ПУТИ (не активируется для параметров запроса)
 
 @app.get("/user_path/{username}/{age}")
 async def login(username: str = Path(min_length=3,
                                      max_length=15,
                                      description='Enter your username',
-                                     example='Ilya'
+                                     examples='Ilya'
 ),
                 age: int = Path(ge=0, le=100, description="Enter your age")) -> dict:
     return {"user": username, "age": age}
@@ -123,7 +123,10 @@ async def login(
 @app.get("/user_a/{username}")
 async def login(
         username: Annotated[
-            str, Path(min_length=3, max_length=15, description='Enter your username',
+            str,
+            Path(min_length=3,
+                      max_length=15,
+                      description='Enter your username',
                       examples=['Ilya'])],
         age: int) -> dict:
     return {"user": username, "age": age}
@@ -132,15 +135,64 @@ async def login(
 
 
 
+# ---------------------------------------------------------------------------
+# Query --- аналогичная валидация, РАБОТАЕТ ТОЛЬКО С ПАРАМЕТРАМИ ЗАПРОСА
+# http://127.0.0.1:8000/user_pq/Ilya?first_name=korvettik
+@app.get("/user_pq/{username}")
+async def login(
+        username: Annotated[
+            str,
+            Path(min_length=3,
+                max_length=15,
+                description='Enter your username',
+                examples=['permin0ff'])],  # ПАРАМЕТР СТРОКИ
+        first_name: Annotated[
+            str | None,
+            Query(max_length=10)] = None  # ПАРАМЕТР ЗАПРОСА + Он не обязательный = None
+) -> dict:
+    return {"user": username, "Name": first_name}
+
+
+# ---------------------------------------------------------------------------
+# http://127.0.0.1:8000/user_list?people=Tom&people=Sam&people=Bob передаёт три значения
+# для параметра people, которые FastAPI интерпретирует как список.
+@app.get("/user_list")
+async def search(people: Annotated[list[str], Query()]) -> dict:
+    return {"user": people}
+
+@app.get("/user_search")
+async def search(
+    people: Annotated[
+        list[str],
+        Query(min_length=1,  # Список должен содержать хотя бы один элемент
+              max_length=5,
+              description="List of user names",
+              examples=[["Tom", "Sam"]])
+    ]
+) -> dict:
+    return {"user": people}
 
 
 
 
 
 
+# ---------------------------------------------------------------------------
+# валидация с помощью регулярных выражений
 
-
-
+@app.get("/user_reg/{username}")
+async def login(
+        username: Annotated[
+            str, Path(min_length=3,
+                      max_length=15,
+                      description='Enter your username',
+                      examples=['permin0ff'])],
+        first_name: Annotated[
+            str | None,
+            Query(max_length=10,
+                  pattern="^J|s$")] = None  # либо начинаться с J, либо заканчиваться на s
+) -> dict:
+    return {"user": username, "Name": first_name}
 
 # ---------------------------------------------------------------------------
 # тесты
@@ -194,12 +246,44 @@ async def login(
 
 
 
+# @app.get("/users/{name}")
+# async def get_user(
+#         name: Annotated[
+#             str,
+#             Path(min_length=4,
+#                 max_length=20,
+#                 description='Enter your name',)]
+# ) -> dict:
+#     return {"user_name": name}
 
 
+# @app.get("/category/{category_id}/products")
+# async def category(
+#         page: int,
+#         category_id: Annotated[
+#             int,
+#             Path(gt=0,
+#                 description='Category ID',)]
+# ) -> dict:
+#     return {"category_id": category_id, "page": page}
 
 
+profiles_dict = {
+    'alex': {'name': 'Александр', 'age': 33, 'phone': '+79463456789', 'email': 'alex@my-site.com'},
+}
 
-
+@app.get("/users")
+async def retrieve_user_profile(
+        username: Annotated[
+            str,
+            Query(min_length=2,
+                max_length=50,
+                description='Имя пользователя',)]
+) -> dict:
+    if username in profiles_dict:
+        return profiles_dict[username]
+    else:
+        return {'message': f"Пользователь {username} не найден."}
 
 
 
