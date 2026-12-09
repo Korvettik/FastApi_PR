@@ -11,6 +11,9 @@ from pydantic import BaseModel
 app = FastAPI()
 
 # Определяем модель Pydantic для сообщения
+# одну модель Pydantic(Message), которая использовалась как
+# для входящих данных(в запросах POST и PUT),
+# так и для исходящих(в ответах GET, POST, PUT)
 class Message(BaseModel):
     id: int
     content: str
