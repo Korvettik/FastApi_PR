@@ -85,6 +85,51 @@ async def update_message(message_id: int, message_create: MessageCreate) -> Mess
     raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
 
 
+
+
+
+
+
+
+
+# ----------------------------------------------------------------------------------------------
+# Path, Query, Body — это действительно декларации ожиданий для входящих данных,
+# привязанные к конкретным местам HTTP-запроса (в первую очередь говорят FastAPI откуда взять значение
+# (из пути, из query, из тела)):
+
+# Path — параметр из URL-пути (/items/{item_id})
+# Query — параметр из query-строки (?skip=0&limit=10)
+# Body — тело запроса (JSON и т.п.)
+#
+# Валидация — это уже следствие того, что вы навешиваете на них типы и Field
+# И Field/Annotated задают рамки (min/max, regex, default, описание) для отдельных полей.
+# Тут всё верно: это про то, «что клиент имеет право прислать».
+
+class UserCreate(BaseModel):      # ВХОДЯЩИЕ данные
+    email: str
+    password: str
+
+class UserOut(BaseModel):         # ИСХОДЯЩИЕ данные
+    id: int
+    email: str
+    # пароля здесь нет
+
+@app.post("/users", response_model=UserOut)
+def create_user(user: UserCreate) -> UserOut:
+    pass
+
+# UserCreate — это BaseModel, и он описывает вход. Более того, Body(...) часто вообще не нужен:
+# если параметр — это Pydantic-модель, FastAPI сам понимает, что это тело запроса.
+# То есть BaseModel — это более высокоуровневый способ описать вход, чем Body.
+
+
+
+# -----------------------------------------------------------------------------------------------
+
+
+
+
+
 if __name__ == "__main__":
     import uvicorn
 
