@@ -28,49 +28,52 @@ messages_db: list[Message] = [Message(id=0, content="Первое сообщен
 
 # --------- API эндпоинты для сохранения JSON функциональности------------
 
-@app.get("/messages")
+@app.get("/messages",
+         response_model=list[Message])
 async def read_messages() -> list[Message]:
     return messages_db
 
-@app.get("/messages/{message_id}")
+@app.get("/messages/{message_id}",
+         response_model=Message)
 async def read_message(message_id: int) -> Message | None:
-    try:
-        for message in messages_db:
-            if message.id == message_id:
-                return message
-    except Exception as e:
-        text = e
-        raise HTTPException(status_code=404, detail=f"Not found {text}")
+    for message in messages_db:
+        if message.id == message_id:
+            return message
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Сообщение не найдено")
 
-@app.post("/messages_b", status_code=status.HTTP_201_CREATED)
+@app.post("/messages_b",
+          response_model=Message,
+          status_code=status.HTTP_201_CREATED)
 async def create_message(message: str = Body(...)) -> str:  # СООБЩЕНИЕ ОТПРАВЛЯЕМ В ТЕЛЕ ЗАПРОСА. Символ ...означает, что поле обязательно
     max_id = max((message.id for message in messages_db), default=-1) + 1
     new_message = Message(id=max_id, content=message)
     messages_db.append(new_message)
-    return "Message created!"
+    return new_message
 
-@app.put("/messages/{message_id}", status_code=status.HTTP_200_OK)
-async def update_message(message_id: int, message_content: str = Body(...)) -> str:
-    if message_id not in messages_db:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Message not found")
-    for message in messages_db:
+@app.put("/messages/{message_id}",
+         response_model=Message,
+         status_code=status.HTTP_200_OK)
+async def update_message(message_id: int, message_create: MessageCreate) -> Message:
+    for i, message in enumerate(messages_db):
         if message.id == message_id:
-            message.content = message_content
-    return "Message updated!"
+            updated_message = Message(id=message_id, content=message_create.content)
+            messages_db[i] = updated_message
+            return updated_message
+    raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Сообщение не найдено")
 
-@app.delete("/messages/{message_id}", status_code=status.HTTP_200_OK)
+@app.delete("/messages/{message_id}",
+            status_code=status.HTTP_200_OK)
 async def delete_message(message_id: int) -> str:
     for item in enumerate(messages_db):
         if item[1].id == message_id:
             index = item[0]
-    try:
-        messages_db.pop(index)
-        return f"Message ID={message_id} deleted!"
-    except Exception as e:
-        raise HTTPException(status_code=404, detail=f"Not found {message_id}, can't delete.")
+            messages_db.pop(index)
+            return f"Message ID={message_id} deleted!"
+    raise HTTPException(status_code=404, detail=f"Not found {message_id}, can't delete.")
 
 
-@app.delete("/messages", status_code=status.HTTP_200_OK)
+@app.delete("/messages",
+            status_code=status.HTTP_200_OK)
 async def delete_messages() -> str:
     messages_db.clear()
     return "All messages deleted!"
