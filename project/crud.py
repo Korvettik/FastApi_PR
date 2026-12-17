@@ -124,7 +124,7 @@ def post_messages(request: Request,
 
                   # В отличие от API, где используется MessageCreate для валидации,
                   # здесь мы используем Form для простоты, так как HTML-форма отправляет
-                  # данные в формате multipart/form-data, а не JSON
+                  # данные в формате multipart/form-data, а не JSON --- В ТЕЛЕ ЗАПРОСА от ФОРМЫ на СЕРВЕР
                   ):
     max_id = max((message.id for message in messages_db), default=-1) + 1
     new_message = Message(id=max_id, content=content)
