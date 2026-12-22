@@ -59,18 +59,28 @@
               <tr v-if="messages.length === 0">
                 <td colspan="3" class="py-4 text-slate-500">Пока пусто</td>
               </tr>
+
                 <!-- Цикл по массиву сообщений (каждое — объект с id и content) -->
               <tr v-for="m in messages" :key="m.id">
                 <td class="py-2 pr-3 font-mono text-slate-600">#{{ m.id }}</td>
                 <td class="py-2 pr-3">
+                  <!-- показывает input только для выбранной строки (по ID). -->
                   <div v-if="edit.row === m.id" class="flex gap-2">
+                    <!-- привязывает значение к состоянию -->
                     <input v-model.trim="edit.value" class="flex-1 px-2 py-1 rounded border border-slate-300" />
+                    <!-- Для каждого элемента добавлены новые 3 кнопки -->
+                     <!-- Запускает режим редактирования для этой строки -->
                     <button @click="submitPut(m.id)" :disabled="loading.put" class="px-2 py-1 rounded bg-indigo-600 text-white">PUT</button>
+                    <!-- Вызывает удаление с подтверждением (confirm в JS) -->
                     <button @click="submitPatch(m.id)" :disabled="loading.patch" class="px-2 py-1 rounded bg-amber-600 text-white">PATCH</button>
+                    <!-- Копирует ID в буфер обмена — удобная фича для тестирования -->
                     <button @click="cancelEdit" class="px-2 py-1 rounded bg-slate-200">Отмена</button>
                   </div>
+                  <!-- по умолчанию просто текст -->
                   <div v-else>{{ m.content }}</div>
                 </td>
+
+                <!-- В колонке "Действия" теперь кнопки -->
                 <td class="py-2 pr-3">
                   <div class="flex gap-2">
                     <button @click="startEdit(m)" class="px-2 py-1 rounded bg-slate-100">Изм.</button>
@@ -86,12 +96,15 @@
         <p v-if="msg.text" :class="msg.class" class="mt-3 text-sm">{{ msg.text }}</p>
       </div>
 
+      <!-- Полноценная панель операций -->
       <!-- Create / Read / Delete by ID -->
       <div class="bg-white rounded-2xl shadow p-4 space-y-4">
         <h2 class="text-lg font-semibold">Операции</h2>
 
+        <!-- Создать -->
         <div class="space-y-2">
           <label class="text-sm">Создать сообщение</label>
+          <!-- для многострочного ввода -->
           <textarea v-model.trim="create.content" rows="3" class="w-full px-3 py-2 rounded border border-slate-300" placeholder="Текст..."></textarea>
           <button @click="createMsg" :disabled="loading.post" class="px-3 py-2 rounded bg-emerald-600 text-white">
             <span v-if="loading.post">Создаю…</span><span v-else>Создать</span>
@@ -100,17 +113,21 @@
 
         <hr class="border-slate-200" />
 
+        <!-- Прочитать -->
         <div class="space-y-2">
           <label class="text-sm">Прочитать по ID</label>
           <div class="flex gap-2">
             <input v-model.number="read.id" type="number" class="px-3 py-2 rounded border border-slate-300 w-36" placeholder="ID" />
             <button @click="readById" :disabled="loading.get" class="px-3 py-2 rounded bg-slate-900 text-white">GET</button>
           </div>
+          <!-- Отображает JSON-ответ (или ошибку) в моноширинном формате. min-h для фиксированной высоты. -->
           <pre class="bg-slate-50 rounded p-3 text-xs overflow-x-auto min-h-[52px]">{{ read.result }}</pre>
         </div>
 
         <hr class="border-slate-200" />
 
+
+        <!-- Удалить -->
         <div class="space-y-2">
           <label class="text-sm">Удалить по ID</label>
           <div class="flex gap-2">
@@ -121,6 +138,11 @@
         </div>
       </div>
     </section>
+
+
+
+
+
 
     <!-- Информация в подвале -->
     <footer class="text-center text-xs text-slate-500">© Full CRUD Demo</footer>
@@ -151,10 +173,12 @@
           messages: [],
           loading: { list: false, get: false, post: false, put: false, patch: false, del: false },
           msg: { text: '', class: 'text-slate-600' },
-          create: { content: '' },
-          read: { id: null, result: '' },
-          del: { id: null },
-          edit: { row: null, value: '' },
+
+          // Изменения в этих полях (например, s.edit.row = 123) мгновенно обновляют HTML
+          create: { content: '' },  // Для формы создания
+          read: { id: null, result: '' },  // ID и результат GET
+          del: { id: null },  // ID для удаления
+          edit: { row: null, value: '' },  // Для inline-редактирования: ID строки и новое значение
         });
 
         // функция. Устанавливает сообщение (success/error) и класс цвета.
@@ -193,6 +217,7 @@
           finally { s.loading.list = false; }
         }
 
+        // функция. Проверяет непустой текст, OST-запрос, получает новый объект m с ID, После успеха: Уведомление, очистка, refresh списка
         async function createMsg() {
           if (!s.create.content) return setMsg('Введите текст', false);
           try { s.loading.post = true; const m = await api('/messages', { method: 'POST', body: { content: s.create.content } });
@@ -201,6 +226,7 @@
           finally { s.loading.post = false; }
         }
 
+        // функция. Валидация ID (число), GET по /messages/${id}, выводит полный объект в теге <pre>. Ошибка — тоже в result
         async function readById() {
           if (s.read.id == null || Number.isNaN(Number(s.read.id))) { s.read.result = 'Некорректный ID'; return; }
           try { s.loading.get = true; const m = await api(`/messages/${s.read.id}`); s.read.result = JSON.stringify(m, null, 2); }
@@ -208,9 +234,14 @@
           finally { s.loading.get = false; }
         }
 
+
+
+
+        // функция. Включает режим, копирует текущее значение
         function startEdit(m) { s.edit.row = m.id; s.edit.value = m.content; }
         function cancelEdit() { s.edit.row = null; s.edit.value = ''; }
 
+        // функция. Валидация, PUT/PATCH (разница в backend: PUT — полная замена, PATCH — частичная). Затем cancel + refresh.
         async function submitPut(id) {
           if (!s.edit.value) return setMsg('Текст не может быть пустым', false);
           try { s.loading.put = true; await api(`/messages/${id}`, { method: 'PUT', body: { content: s.edit.value } });
@@ -219,6 +250,7 @@
           finally { s.loading.put = false; }
         }
 
+        // функция.
         async function submitPatch(id) {
           if (!s.edit.value) return setMsg('Текст не может быть пустым', false);
           try { s.loading.patch = true; await api(`/messages/${id}`, { method: 'PATCH', body: { content: s.edit.value } });
@@ -227,6 +259,13 @@
           finally { s.loading.patch = false; }
         }
 
+
+
+
+
+
+
+        // функция. Универсальная функция с confirm. DELETE возвращает 204 (null в api)
         async function remove(id) {
           if (!confirm(`Удалить сообщение #${id}?`)) return;
           try { s.loading.del = true; await api(`/messages/${id}`, { method: 'DELETE' }); setMsg(`Удалено #${id}`); await refresh(); }
@@ -234,17 +273,22 @@
           finally { s.loading.del = false; }
         }
 
+        // функция. Валидация + вызов remove, очистка input
         async function deleteById() {
           if (s.del.id == null || Number.isNaN(Number(s.del.id))) return setMsg('Некорректный ID', false);
           await remove(s.del.id); s.del.id = null;
         }
 
+        // функция.
         async function copyId(id) { try { await navigator.clipboard.writeText(String(id)); setMsg('ID скопирован'); } catch {} }
+
+
         function saveBaseUrl() { localStorage.setItem('messages_base_url', s.baseUrl); refresh(); }
 
         // вызов функции загружает данные при запуске
         refresh();
-
+        
+        // Экспорт в return всех новых функций + refs из s
         return { ...Vue.toRefs(s), refresh, createMsg, readById, startEdit, cancelEdit, submitPut, submitPatch, remove, deleteById, copyId, saveBaseUrl };
       }
 
