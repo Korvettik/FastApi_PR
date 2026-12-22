@@ -8,7 +8,9 @@ app = FastAPI(title="Messages CRUD"  # задаёт название API, кот
 # Настраиваем CORS для взаимодействия с фронтендом  (управляет кросс-доменными запросами)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["*"],  # Разрешает запросы с любых доменов (удобно для разработки, но в продакшене указываем конкретные, например, ["http://localhost:5173"]
+    allow_origins=["*"],  # Разрешает запросы с любых доменов (удобно для разработки,
+    # но в продакшене указываем конкретные, например, ["http://localhost:5173"]
+    # allow_origins=["http://localhost:5173"],
     allow_credentials=True,  # Разрешает отправку куки (не используем в проекте)
     allow_methods=["*"],  # Разрешает все HTTP-методы (GET, POST, PUT, DELETE) для CRUD
     allow_headers=["*"],  # Разрешает любые заголовки
