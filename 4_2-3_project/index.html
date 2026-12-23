@@ -70,12 +70,17 @@
 
                 <!-- Цикл по массиву сообщений (каждое — объект с id и content) -->
               <tr v-for="m in messages" :key="m.id">
+
+                <!-- Колонка  ID -->
                 <td class="py-2 pr-3 font-mono text-slate-600">#{{ m.id }}</td>
+
+                <!-- Колонка Content -->
                 <td class="py-2 pr-3">
                   <!-- показывает input только для выбранной строки (по ID). -->
                   <div v-if="edit.row === m.id" class="flex gap-2">
                     <!-- привязывает значение к состоянию -->
                     <input v-model.trim="edit.value" class="flex-1 px-2 py-1 rounded border border-slate-300" />
+                    
                     <!-- Для каждого элемента добавлены новые 3 кнопки -->
                      <!-- Запускает режим редактирования для этой строки -->
                     <button @click="submitPut(m.id)" :disabled="loading.put" class="px-2 py-1 rounded bg-indigo-600 text-white">PUT</button>
@@ -84,10 +89,12 @@
                     <!-- Копирует ID в буфер обмена — удобная фича для тестирования -->
                     <button @click="cancelEdit" class="px-2 py-1 rounded bg-slate-200">Отмена</button>
                   </div>
+                  
                   <!-- по умолчанию просто текст -->
                   <div v-else>{{ m.content }}</div>
                 </td>
-
+                
+                <!-- Колонка Действия -->
                 <!-- В колонке "Действия" теперь кнопки -->
                 <td class="py-2 pr-3">
                   <div class="flex gap-2">
@@ -96,6 +103,7 @@
                     <button @click="copyId(m.id)" class="px-2 py-1 rounded bg-slate-100">ID</button>
                   </div>
                 </td>
+
               </tr>
             </tbody>
           </table>
@@ -199,7 +207,9 @@
 
         const s = reactive({
 
-          // Инициализация: Загружает URL из localStorage, массив сообщений пустой, loading/false
+          // Инициализация: Загружает URL из localStorage(подкапотное хранилище самого браузера и, если там пусто, то задаем по умолчанию), 
+          // массив сообщений пустой, 
+          // loading задаем
 
           baseUrl: localStorage.getItem('messages_base_url') || 'http://localhost:8000',
           messages: [],
@@ -227,6 +237,8 @@
 
         // функция. ниверсальный wrapper для fetch. По умолчанию GET, JSON-headers.
         // Обрабатывает ошибки (парсит JSON, если возможно). Возвращает данные или null (для 204 No Content)
+        // fetch --- пойти за, т.е. реально выполнить запрос
+        // async и await здесь для движка браузера, работа с promise, типа как асинхрон на python (отдаем управление, пока ЖДЕМ выполнения шага)
         async function api(path, { method = 'GET', body } = {}) {
           const res = await fetch(buildUrl(path), {
             method,
@@ -321,6 +333,9 @@
         refresh();
         
         // Экспорт в return всех новых функций + refs из s
+        // т.е. условно в пространство имен, где у нас текущий шаблон html 
+        // попадают инициализированные переменные от Vue.toRefs(s) --- baseUrl,messages,loading,msg, 
+        // а также сами объявленные функции --- refresh, createMsg и тд.
         return { ...Vue.toRefs(s), refresh, createMsg, readById, startEdit, cancelEdit, submitPut, submitPatch, remove, deleteById, copyId, saveBaseUrl };
       }
 
@@ -347,3 +362,17 @@ refresh() вызывает API,
 
 
 <!-- это однонаправленный поток: бэкенд → JSON → состояние Vue → DOM -->
+
+
+
+
+<!-- HTML код уже находится в файле index.html и браузер загружает этот файл и формирует из него DOM-структуру страницы. 
+ Затем Vue подключается к определённому элементу с помощью команды:
+
+createApp({...}).mount('#app');
+                  
+Здесь #app это CSS-селектор, который указывает на HTML-элемент с id="app". Далее Vue берёт содержимое этого элемента 
+в качестве шаблона и обрабатывает его: v-if, v-for, v-model, @click и другие.
+
+То есть в нашем примере HTML и JavaScript находятся в одном файле index.html. Vue управляет уже 
+существующей HTML-разметкой, а не загружает её с сервера. -->
