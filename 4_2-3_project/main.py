@@ -56,6 +56,8 @@ async def list_messages() -> list[Message]:
           response_model=Message,
           status_code=201
           )
+# payload: MessageCreate — это Pydantic-модель, 
+# и для неё правило однозначное: модель → тело запроса (body), а не query.
 async def create_message(payload: MessageCreate) -> Message:
     m = Message(id=next_id(), content=payload.content)
     messages_db.append(m)

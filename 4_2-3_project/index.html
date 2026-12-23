@@ -196,7 +196,7 @@
 
 
 
-<!--  Это Composition API Vue 3 — современный подход, где логика в setup()-->
+<!--  (3) Это Composition API Vue 3 — современный подход, где логика в setup()-->
   <script>
     const { createApp, reactive } = Vue;
 
@@ -339,7 +339,7 @@
         return { ...Vue.toRefs(s), refresh, createMsg, readById, startEdit, cancelEdit, submitPut, submitPatch, remove, deleteById, copyId, saveBaseUrl };
       }
 
-    // Прикрепляет app к DOM
+    // (4) Прикрепляет свою логику от точки app и далее к DOM. Перестаривает потом DOM и выдает его постоянно. Все ЭТО ЗДЕСЬ работает в браузере.
     }).mount('#app');
   </script>
 
