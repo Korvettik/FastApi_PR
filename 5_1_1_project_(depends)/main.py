@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Depends, Query, HTTPException
 from pydantic import BaseModel
 from starlette import status
+from starlette.requests import Request
 
 app = FastAPI()
 
@@ -255,7 +256,6 @@ class Paginator_2:
         else:
             return [{'limit': limit, 'page': self.page}]
 
-
 # создали объект на основе класса,
 # т.е. вот тут вызвался __init__ (вызвали без значений) и проставились значения по умолчанию
 my_paginator = Paginator_2()
@@ -273,6 +273,89 @@ async def all_users2(pagination: list = Depends(my_paginator)):  # поскол�
     # то тут сработает нами  переопределенный __call__, где ожидается параметр limit, 
     # который мы возьмем из области видимсоти параметра запроса /users2?limit=5
     return {"user": pagination}
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+# ВЛОЖЕННЫЕ ЗАВИСИМОСТИ --- зависимые объекты также зависят от других зависимостей
+
+
+# Request - представляет весь входящий HTTP-запрос. 
+# Он автоматически создаётся фреймворком на основе данных, поступающих от клиента. 
+# Этот объект не нужно передавать вручную — фреймворк внедряет его в любую функцию, 
+# где он объявлен как параметр с типом Request. 
+# Это происходит на уровне ASGI-приложения: когда приходит запрос, 
+# Starlette/FastAPI создаёт Request и передаёт его в обработчики (эндпоинты или зависимости)
+
+async def sub_dependency(request: Request) -> str:
+    return request.method
+
+# вернет строку типа метода запроса (в теле)
+# "GET"
+
+
+async def main_dependency(sub_dependency_value: str = Depends(sub_dependency)) -> str:
+    return sub_dependency_value
+
+
+@app.get("/test/")
+async def test_endpoint(test: str = Depends(main_dependency)):
+    return test
+
+# т.е. тут будет проваливание внутрь зависимостей до самого дна и потом все возвращаться наверх. 
+# Причем на всех уровнях нужные параметры-переменные юудут доступны от верхнего уровня, самого запроса request
+
+
+
+
+
+
+
+
+
+
+
+# НЕСКОЛЬКО ЗАВИСИМОСТЕЙ одновременно
+
+async def get_db():
+    pass
+
+async def get_current_user():
+    pass
+
+async def get_pagination():
+    pass
+
+@app.get("/items")
+async def get_items(
+    db = Depends(get_db),
+    user = Depends(get_current_user),
+    pagination = Depends(get_pagination)
+):
+    return {
+        "database": db,
+        "user": user,
+        "pagination": pagination
+    }
 
 
 
