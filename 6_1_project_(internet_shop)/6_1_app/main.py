@@ -7,7 +7,7 @@
 
 from fastapi import FastAPI
 
-from routers import categories, products
+from routers import categories, products, notes_test
 
 
 # Создаём приложение FastAPI
@@ -17,11 +17,13 @@ app = FastAPI(
 )
 
 # Подключаем маршруты категорий
-app.include_router(categories.router)
+app.include_router(categories.categories_router)
 # т.е. после данной строки в app становятся доступны все маршруты ресурсов,
 #  описанные в categories.py за router (например, GET /categories/, POST /categories/, и т.д.)
 
-app.include_router(products.router)
+app.include_router(products.products_router)
+
+app.include_router(notes_test.notes_router)
 
 
 # Корневой эндпоинт для проверки (а здесь свой обычный маршрут, не пересекающийся с /categories)

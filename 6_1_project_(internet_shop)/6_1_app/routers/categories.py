@@ -19,13 +19,13 @@ include_in_schema: Логическое значение, указывающее
 
 
 # Создаём маршрутизатор с префиксом и тегом
-router = APIRouter(
+categories_router = APIRouter(
     prefix="/categories",  # Все эндпоинты в этом файле начинаются с /categories
     tags=["categories"],  # В Swagger UI эти эндпоинты будут сгруппированы под заголовком "categories"
 )
 
 
-@router.get("/")  # станет /categories/
+@categories_router.get("/")  # станет /categories/
 async def get_all_categories():
     # Строки документации (в тройных кавычках) отображаются в Swagger UI, 
     # помогая другим разработчикам понять назначение эндпоинта
@@ -35,7 +35,7 @@ async def get_all_categories():
     return {"message": "Список всех категорий (заглушка)"}
 
 
-@router.post("/")
+@categories_router.post("/")
 async def create_category():
     """
     Создаёт новую категорию.
@@ -43,7 +43,7 @@ async def create_category():
     return {"message": "Категория создана (заглушка)"}
 
 
-@router.put("/{category_id}")
+@categories_router.put("/{category_id}")
 async def update_category(category_id: int):
     """
     Обновляет категорию по её ID.
@@ -51,7 +51,7 @@ async def update_category(category_id: int):
     return {"message": f"Категория с ID {category_id} обновлена (заглушка)"}
 
 
-@router.delete("/{category_id}")
+@categories_router.delete("/{category_id}")
 async def delete_category(category_id: int):
     """
     Удаляет категорию по её ID.

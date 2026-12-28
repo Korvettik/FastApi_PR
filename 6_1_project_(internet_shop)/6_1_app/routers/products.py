@@ -4,13 +4,13 @@ from fastapi import APIRouter
 
 
 # Создаём маршрутизатор для товаров
-router = APIRouter(
+products_router = APIRouter(
     prefix="/products",
     tags=["products"],
 )
 
 
-@router.get("/")
+@products_router.get("/")
 async def get_all_products():
     """
     Возвращает список всех товаров.
@@ -18,7 +18,7 @@ async def get_all_products():
     return {"message": "Список всех товаров (заглушка)"}
 
 
-@router.post("/")
+@products_router.post("/")
 async def create_product():
     """
     Создаёт новый товар.
@@ -26,7 +26,7 @@ async def create_product():
     return {"message": "Товар создан (заглушка)"}
 
 # /products/category/id ----- никакого отношения к /categories/id не имеет
-@router.get("/category/{category_id}")
+@products_router.get("/category/{category_id}")
 async def get_products_by_category(category_id: int):
     """
     Возвращает список товаров в указанной категории по её ID.
@@ -34,7 +34,7 @@ async def get_products_by_category(category_id: int):
     return {"message": f"Товары в категории {category_id} (заглушка)"}
 
 
-@router.get("/{product_id}")
+@products_router.get("/{product_id}")
 async def get_product(product_id: int):
     """
     Возвращает детальную информацию о товаре по его ID.
@@ -42,7 +42,7 @@ async def get_product(product_id: int):
     return {"message": f"Детали товара {product_id} (заглушка)"}
 
 
-@router.put("/{product_id}")
+@products_router.put("/{product_id}")
 async def update_product(product_id: int):
     """
     Обновляет товар по его ID.
@@ -50,7 +50,7 @@ async def update_product(product_id: int):
     return {"message": f"Товар {product_id} обновлён (заглушка)"}
 
 
-@router.delete("/{product_id}")
+@products_router.delete("/{product_id}")
 async def delete_product(product_id: int):
     """
     Удаляет товар по его ID.
